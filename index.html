@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chandu Reels</title>
+<meta name="theme-color" content="#1A1A1A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#1A1A1A;--card:#262422;--line:#3a3633;--ink:#EFEBE6;--dim:#a8a19a;--or:#FF5A14;--ok:#3ecf7a;--bad:#ff5d5d;--wait:#f0b840}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 calc(80px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+header img{width:34px;height:34px;border-radius:8px}
+header h1{font-size:19px;margin:0;flex:1;font-weight:700}
+main{max-width:640px;margin:0 auto;padding:12px 16px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;min-height:44px;cursor:pointer;background:var(--card);color:var(--ink)}
+button.pri{background:var(--or);color:#fff}
+button:disabled{opacity:.5}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;background:#111;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:14px;color:var(--dim);margin:14px 0 6px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+.when{font-weight:700}
+.page{color:var(--dim);font-size:14px}
+.title{margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;border-radius:999px;padding:4px 10px;background:#111;border:1px solid var(--line)}
+.chip.posted{border-color:var(--ok);color:var(--ok)}
+.chip.failed,.chip.missed{border-color:var(--bad);color:var(--bad)}
+.chip.scheduled,.chip.posting{border-color:var(--wait);color:var(--wait)}
+.chip.laptop{border-color:#888;color:#ccc}
+.err{color:var(--bad);font-size:14px;margin-top:8px;white-space:pre-wrap}
+.note{color:var(--dim);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>*{flex:1}
+h2{font-size:15px;color:var(--dim);margin:22px 0 4px;font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#111;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border-radius:0;color:var(--dim)}
+nav button.on{color:var(--or)}
+.plat{display:flex;gap:8px}
+.plat label{flex:1;margin:0;display:flex;align-items:center;gap:8px;background:#111;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);font-size:15px}
+.plat input{width:22px;height:22px;accent-color:var(--or)}
+.bar{height:8px;background:#111;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar div{height:100%;width:0;background:var(--or);transition:width .2s}
+.msg{padding:12px;border-radius:12px;margin:10px 0;background:#2d2117;border:1px solid #6b3a1c}
+.msg.good{background:#15281d;border-color:#2b6b45}
+.hide{display:none!important}
+a{color:var(--or)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(92vw,420px)}
+dialog::backdrop{background:#000a}
+ol{padding-left:20px}ol li{margin:6px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><img src="icon-192.png" alt=""><h1>Chandu Reels</h1><button class="sm" id="refresh">Refresh</button></header>
+<main>
+  <section id="vKey" class="hide">
+    <div class="card">
+      <p style="margin-top:0"><b>Connect once.</b> This page posts through your cloud helper, so the laptop can be off.</p>
+      <ol class="note">
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → new fine-grained key</a> (sign in if asked).</li>
+        <li>Name: <b>Chandu Reels phone</b>. Expiration: <b>90 days</b>.</li>
+        <li>Repository access: <b>Only select repositories</b> → <b>chandu-reels-cloud</b>.</li>
+        <li>Permissions → Repository: <b>Contents: Read and write</b> and <b>Actions: Read and write</b>.</li>
+        <li>Press <b>Generate token</b>, copy it, paste it below.</li>
+      </ol>
+      <label for="keyIn">GitHub key</label>
+      <input id="keyIn" type="password" autocomplete="off" placeholder="github_pat_…">
+      <div class="row"><button class="pri" id="keySave">Connect</button></div>
+      <div id="keyErr" class="err"></div>
+      <p class="note">The key stays only on this phone.</p>
+    </div>
+  </section>
+
+  <section id="vList" class="hide">
+    <div id="banner"></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="vNew" class="hide">
+    <div class="card">
+      <label for="nAcc">Page</label>
+      <select id="nAcc"></select>
+      <label for="nVid">Reel video (vertical, up to 95 MB)</label>
+      <input id="nVid" type="file" accept="video/mp4,video/quicktime,video/*">
+      <div id="nVidInfo" class="note"></div>
+      <label>Post to</label>
+      <div class="plat">
+        <label><input type="checkbox" id="nIg" checked> Instagram</label>
+        <label><input type="checkbox" id="nFb" checked> Facebook</label>
+      </div>
+      <label for="nCap">Caption</label>
+      <textarea id="nCap" placeholder="Write your caption and hashtags…"></textarea>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="nSplit" style="width:20px;height:20px;accent-color:var(--or)"> Different caption for each platform</label>
+      <div id="nSplitBox" class="hide">
+        <label for="nCapIg">Instagram caption</label><textarea id="nCapIg"></textarea>
+        <label for="nCapFb">Facebook caption</label><textarea id="nCapFb"></textarea>
+      </div>
+      <label for="nCom">First comment on Instagram (optional)</label>
+      <input id="nCom" placeholder="Link in bio 👆">
+      <label>Date and time</label>
+      <div class="row" style="margin-top:0"><input id="nDate" type="date"><input id="nTime" type="time"></div>
+      <div class="row"><button class="pri" id="nGo">Schedule</button><button id="nNow">Post now</button></div>
+      <div class="bar hide" id="nBar"><div></div></div>
+      <div id="nMsg" class="note"></div>
+    </div>
+  </section>
+
+  <section id="vMore" class="hide">
+    <div class="card">
+      <p style="margin-top:0"><b>How it works</b></p>
+      <p class="note">Reels you schedule here go to Instagram and Facebook from the cloud helper on the exact minute, even with the laptop off. You get the usual phone alert when each one is live.</p>
+      <p class="note">YouTube posts still need the laptop. Posts made in the laptop app show here as well; the laptop updates that list whenever it's on.</p>
+      <div class="row"><button id="keyForget">Disconnect this phone</button></div>
+    </div>
+  </section>
+</main>
+<nav><button id="tList" class="on">Posts</button><button id="tNew">New post</button><button id="tMore">More</button></nav>
+
+<dialog id="dTime"><form method="dialog" id="dTimeForm">
+  <p style="margin-top:0"><b>New time</b></p>
+  <div class="row" style="margin-top:0"><input id="dDate" type="date"><input id="dTime2" type="time"></div>
+  <div class="row"><button value="cancel" type="button" id="dTimeNo">Back</button><button class="pri" id="dTimeOk" type="submit">Save</button></div>
+</form></dialog>
+<dialog id="dAsk"><form method="dialog">
+  <p id="dAskText" style="margin-top:0"></p>
+  <div class="row"><button type="button" id="dAskNo">No</button><button class="pri" type="button" id="dAskYes">Yes</button></div>
+</form></dialog>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: (k) => { try { localStorage.removeItem(k); } catch (e) {} } };
+const API = ls.get('cr_api') || 'https://api.github.com';
+const OWNER = ls.get('cr_owner') || location.hostname.split('.')[0];
+const REPO = 'chandu-reels-cloud';
+const PART = Number(ls.get('cr_part') || 20 * 1024 * 1024);
+const MAX = 95 * 1024 * 1024;
+const RP = `/repos/${OWNER}/${REPO}`;
+let KEY = ls.get('cr_key') || '';
+let data = { tree: [], status: null, accounts: null, phone: [] };
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function gh(method, p, body, ok = []) {
+  const r = await fetch(API + p, { method, cache: 'no-store', headers: { Authorization: `Bearer ${KEY}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const d = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok && !ok.includes(r.status)) {
+    if (r.status === 401) throw new Error('The GitHub key is wrong or has expired. Tap More → Disconnect, then connect with a new key.');
+    if (r.status === 403 || r.status === 404) throw new Error(`GitHub refused (${r.status}${d.message ? ': ' + d.message : ''}). Check the key is for chandu-reels-cloud with Contents and Actions set to "Read and write".`);
+    throw new Error('GitHub: ' + (d.message || 'HTTP ' + r.status));
+  }
+  return { status: r.status, d };
+}
+const b64dec = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+const b64enc = (t) => { const u = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+async function getJson(file) { const x = await gh('GET', `${RP}/contents/${file}`, null, [404]); if (x.status !== 200) return null; return { json: JSON.parse(b64dec(x.d.content)), sha: x.d.sha }; }
+async function putFile(file, b64, message) {
+  for (let i = 0; i < 4; i++) {
+    const ex = await gh('GET', `${RP}/contents/${file}`, null, [404]);
+    const x = await gh('PUT', `${RP}/contents/${file}`, { message, content: b64, ...(ex.status === 200 ? { sha: ex.d.sha } : {}) }, [409, 422]);
+    if (x.status < 300) return; await sleep(1500); // someone else committed at the same moment: try again
+  }
+  throw new Error('GitHub was busy saving ' + file + '. Try again.');
+}
+async function delFile(file, message) {
+  for (let i = 0; i < 4; i++) {
+    const ex = await gh('GET', `${RP}/contents/${file}`, null, [404]); if (ex.status !== 200) return;
+    const x = await gh('DELETE', `${RP}/contents/${file}`, { message, sha: ex.d.sha }, [409, 422]); if (x.status < 300) return; await sleep(1500);
+  }
+}
+const dispatch = (job) => gh('POST', `${RP}/actions/workflows/phone.yml/dispatches`, { ref: 'main', inputs: { job } });
+
+// ---------- time ----------
+const IST = { timeZone: 'Asia/Kolkata' };
+const istDay = (ms) => new Date(ms).toLocaleDateString('en-CA', IST);
+function when(iso) {
+  const t = Date.parse(iso), d = istDay(t), now = Date.now();
+  const tm = new Date(t).toLocaleTimeString('en-IN', { ...IST, hour: 'numeric', minute: '2-digit', hour12: true });
+  if (d === istDay(now)) return 'Today ' + tm;
+  if (d === istDay(now + 86400e3)) return 'Tomorrow ' + tm;
+  if (d === istDay(now - 86400e3)) return 'Yesterday ' + tm;
+  return new Date(t).toLocaleDateString('en-IN', { ...IST, weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + tm;
+}
+const ago = (iso) => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
+const fromInputs = (d, t) => { const ms = Date.parse(`${d}T${t}:00+05:30`); return isNaN(ms) ? NaN : ms; };
+function setInputs(dEl, tEl, ms) { const p = new Date(ms + 330 * 60000).toISOString(); dEl.value = p.slice(0, 10); tEl.value = p.slice(11, 16); }
+
+// ---------- load ----------
+async function load() {
+  $('#refresh').disabled = true; $('#banner').innerHTML = '<p class="note">Loading…</p>';
+  try {
+    const t = await gh('GET', `${RP}/git/trees/main?recursive=1`);
+    data.tree = (t.d.tree || []).map((x) => x.path);
+    const has = new Set(data.tree);
+    const [st, ac] = await Promise.all([getJson('phone/status.json'), getJson('phone/accounts.json')]);
+    data.status = st && st.json; data.accounts = ac && ac.json;
+    // results of helper jobs the laptop handed over (newer than the laptop's list when the laptop is off)
+    const helperIds = new Set(); for (const p of (data.status?.posts || [])) for (const r of Object.values(p.plats)) if (r.helper) helperIds.add(r.helper);
+    const phoneIds = [...new Set(data.tree.map((f) => (f.match(/^jobs\/(ph[A-Za-z0-9_-]+)\/job\.json$/) || [])[1]).filter(Boolean))];
+    const results = {};
+    const needRes = [...helperIds, ...phoneIds].filter((j) => has.has(`jobs/${j}/result.json`));
+    await Promise.all(needRes.map(async (j) => { const r = await getJson(`jobs/${j}/result.json`); if (r) results[j] = r.json; }));
+    const jobs = {};
+    await Promise.all(phoneIds.map(async (j) => { const r = await getJson(`jobs/${j}/job.json`); if (r) jobs[j] = r.json; }));
+    data.results = results; data.jobs = jobs;
+    render();
+  } catch (e) { $('#banner').innerHTML = `<div class="msg">${esc(e.message)}</div>`; }
+  finally { $('#refresh').disabled = false; }
+}
+const STATUS = { posted: 'Live', failed: 'Failed', missed: 'Missed', scheduled: 'Scheduled', posting: 'Posting…', laptop: 'Needs laptop on', waiting: 'Waiting', cancelled: 'Cancelled', skipped: 'Skipped' };
+function fromResult(res) { return res.status === 'posted' ? { s: 'posted', link: res.link || '' } : res.status === 'missed' ? { s: 'missed', err: res.error || 'Not posted (too late)' } : { s: 'failed', err: res.error || 'Failed' }; }
+function explain(err) {
+  if (/ProcessingFailedError|2207076|2207001|2207053|could not process this video/i.test(err)) return 'Instagram\'s servers refused the upload (their side, not your video). Post it from the Instagram app.';
+  if (/late/i.test(err)) return 'The cloud helper started too late, so it was not posted (it never posts late). Post it yourself from the app, or make it again here with Post now.';
+  if (/expired|session|OAuthException|token/i.test(err)) return 'The Facebook/Instagram sign-in expired. Open Chandu Reels on the laptop → Settings → reconnect Facebook.';
+  if (/laptop did not post/i.test(err)) return 'The laptop was off at the post time, so this one was not posted.';
+  return err;
+}
+function render() {
+  const items = [];
+  const R = data.results || {};
+  for (const p of (data.status?.posts || [])) {
+    const plats = Object.entries(p.plats).map(([k, r]) => { const o = { k, label: r.label, s: r.s, link: r.link, err: r.err }; if (r.helper && R[r.helper]) Object.assign(o, fromResult(R[r.helper])); return o; });
+    items.push({ id: p.id, at: p.at, page: p.page, title: p.title, plats, phone: false });
+  }
+  // phone-made posts: jobs phXXX (Instagram) and phXXX-fb (Facebook)
+  const groups = {};
+  for (const [jid, j] of Object.entries(data.jobs || {})) { const base = jid.replace(/-fb$/, ''); (groups[base] = groups[base] || { id: base, at: j.post_at, page: j.account || '', title: j.title, plats: [], jobs: [] }); const g = groups[base]; g.jobs.push(jid); g.at = j.post_at; if (j.account) g.page = j.account;
+    const res = R[jid]; const k = j.type === 'fbreel' ? 'facebook' : 'instagram';
+    g.plats.push({ k, label: k === 'facebook' ? 'Facebook Reels' : 'Instagram Reels', ...(res ? fromResult(res) : Date.parse(j.post_at) < Date.now() - 60 * 60000 ? { s: 'missed', err: 'The cloud helper never started for this one (no result an hour after the time).' } : { s: Date.parse(j.post_at) < Date.now() - 2 * 60000 ? 'posting' : 'scheduled' }) }); if (!res) g.open_jobs = (g.open_jobs || []).concat(jid); }
+  for (const g of Object.values(groups)) { g.phone = true; g.plats.sort((a, b) => a.k.localeCompare(b.k)); g.open = g.plats.some((x) => ['scheduled'].includes(x.s)); items.push(g); }
+  const now = Date.now();
+  const up = items.filter((x) => Date.parse(x.at) >= now - 30 * 60000 || x.plats.some((p) => ['scheduled', 'posting', 'laptop', 'waiting'].includes(p.s))).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const past = items.filter((x) => !up.includes(x)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  const card = (x) => `<div class="card"><div class="when">${esc(when(x.at))}</div><div class="page">${esc(x.page)}${x.phone ? ' · made on phone' : ''}</div><div class="title">${esc(x.title)}</div>
+    <div class="chips">${x.plats.map((p) => `<span class="chip ${esc(p.s)}">${esc(p.label.replace(' Reels', '').replace(' Shorts', ''))}: ${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(STATUS[p.s] || p.s)}</a>` : esc(STATUS[p.s] || p.s)}</span>`).join('')}</div>
+    ${x.plats.filter((p) => p.err).map((p) => `<div class="err">${esc(p.label.split(' ')[0])}: ${esc(explain(p.err))}</div>`).join('')}
+    ${x.phone && x.open ? `<div class="row"><button class="sm" data-retime="${esc(x.id)}">Change time</button><button class="sm" data-cancel="${esc(x.id)}">Cancel</button></div>` : ''}</div>`;
+  const st = data.status;
+  $('#banner').innerHTML = st ? `<p class="note">Laptop list updated ${esc(ago(st.updated_at))}. Helper results are live.</p>` : '<div class="msg">The laptop hasn\'t sent its list yet. Open Chandu Reels on the laptop once (Settings → Phone version → Turn on).</div>';
+  $('#list').innerHTML = (up.length ? '<h2>Coming up</h2>' + up.map(card).join('') : '<p class="note">Nothing scheduled.</p>') + (past.length ? '<h2>Recent</h2>' + past.map(card).join('') : '');
+  data.groups = groups;
+  // accounts for the New post form
+  const accs = data.accounts?.accounts || [];
+  const keep = $('#nAcc').value;
+  $('#nAcc').innerHTML = accs.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+  if (keep && accs.some((a) => a.id === keep)) $('#nAcc').value = keep; else if (ls.get('cr_acc') && accs.some((a) => a.id === ls.get('cr_acc'))) $('#nAcc').value = ls.get('cr_acc');
+  accChanged();
+}
+
+// ---------- views ----------
+function show(v) {
+  for (const s of ['vKey', 'vList', 'vNew', 'vMore']) $('#' + s).classList.toggle('hide', s !== v);
+  $('#tList').classList.toggle('on', v === 'vList'); $('#tNew').classList.toggle('on', v === 'vNew'); $('#tMore').classList.toggle('on', v === 'vMore');
+  document.querySelector('nav').classList.toggle('hide', v === 'vKey');
+}
+$('#tList').onclick = () => { show('vList'); load(); };
+$('#tNew').onclick = () => { show('vNew'); if (!$('#nDate').value) setInputs($('#nDate'), $('#nTime'), Math.ceil((Date.now() + 3600e3) / 900e3) * 900e3); };
+$('#tMore').onclick = () => show('vMore');
+$('#refresh').onclick = () => { if (KEY) { show('vList'); load(); } };
+$('#keySave').onclick = async () => {
+  const k = $('#keyIn').value.trim(); if (!k) return;
+  KEY = k; $('#keyErr').textContent = ''; $('#keySave').disabled = true;
+  try { await gh('GET', RP); ls.set('cr_key', k); $('#keyIn').value = ''; show('vList'); load(); }
+  catch (e) { KEY = ''; $('#keyErr').textContent = e.message; }
+  finally { $('#keySave').disabled = false; }
+};
+$('#keyForget').onclick = async () => { if (await ask('Remove the GitHub key from this phone?')) { ls.del('cr_key'); KEY = ''; show('vKey'); } };
+
+function ask(text) {
+  return new Promise((res) => { $('#dAskText').textContent = text; const d = $('#dAsk'); d.showModal(); $('#dAskYes').onclick = () => { d.close(); res(true); }; $('#dAskNo').onclick = () => { d.close(); res(false); }; });
+}
+
+// ---------- new post ----------
+function accChanged() {
+  const a = (data.accounts?.accounts || []).find((x) => x.id === $('#nAcc').value);
+  const ig = !!(a && a.ig_id);
+  $('#nIg').disabled = !ig; if (!ig) $('#nIg').checked = false;
+}
+$('#nAcc').onchange = () => { ls.set('cr_acc', $('#nAcc').value); accChanged(); };
+$('#nSplit').onchange = () => { $('#nSplitBox').classList.toggle('hide', !$('#nSplit').checked); if ($('#nSplit').checked) { if (!$('#nCapIg').value) $('#nCapIg').value = $('#nCap').value; if (!$('#nCapFb').value) $('#nCapFb').value = $('#nCap').value; } };
+$('#nVid').onchange = () => { const f = $('#nVid').files[0]; $('#nVidInfo').textContent = f ? `${f.name} · ${(f.size / 1048576).toFixed(1)} MB${f.size > MAX ? ' (too big: max 95 MB)' : ''}` : ''; };
+const readB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('Could not read the video file.')); r.readAsDataURL(blob); });
+function nMsg(t, good) { $('#nMsg').innerHTML = t ? `<div class="msg ${good ? 'good' : ''}">${t}</div>` : ''; }
+async function create(now) {
+  nMsg('');
+  const a = (data.accounts?.accounts || []).find((x) => x.id === $('#nAcc').value);
+  const f = $('#nVid').files[0];
+  const ig = $('#nIg').checked && !$('#nIg').disabled, fb = $('#nFb').checked;
+  const split = $('#nSplit').checked;
+  const capIg = (split ? $('#nCapIg').value : $('#nCap').value).trim(), capFb = (split ? $('#nCapFb').value : $('#nCap').value).trim();
+  if (!data.accounts) return nMsg('The laptop hasn\'t shared your pages yet. Open Chandu Reels on the laptop once (Settings → Phone version → Turn on).');
+  if (!a) return nMsg('Choose a page.');
+  if (!f) return nMsg('Choose the reel video first.');
+  if (f.size > MAX) return nMsg('This video is bigger than 95 MB. Make it smaller, or post it from the laptop.');
+  if (!ig && !fb) return nMsg('Tick Instagram or Facebook.');
+  if ((ig && !capIg) || (fb && !capFb)) return nMsg(split ? 'Write a caption for every ticked platform.' : 'Write a caption.');
+  let at = now ? Date.now() + 2 * 60000 : fromInputs($('#nDate').value, $('#nTime').value);
+  if (isNaN(at)) return nMsg('Pick a date and time.');
+  if (!now && at < Date.now() + 3 * 60000) return nMsg('Pick a time at least 3 minutes from now, or press Post now.');
+  at = Math.floor(at / 60000) * 60000;
+  const iso = new Date(at).toISOString();
+  const id = 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const title = ((ig ? capIg : capFb).split('\n')[0].replace(/#\S+/g, '').trim() || 'Your reel').slice(0, 60);
+  const btns = [$('#nGo'), $('#nNow')]; btns.forEach((b) => (b.disabled = true));
+  const bar = $('#nBar'); bar.classList.remove('hide'); const fill = bar.firstElementChild; fill.style.width = '2%';
+  try {
+    const base = ig ? id : id + '-fb';
+    const video = `jobs/${id}/video.mp4`;
+    const n = Math.ceil(f.size / PART);
+    for (let i = 0; i < n; i++) {
+      $('#nMsg').innerHTML = `<p class="note">Uploading video${n > 1 ? ` (part ${i + 1} of ${n})` : ''}… keep this page open.</p>`;
+      const b64 = await readB64(f.slice(i * PART, (i + 1) * PART));
+      await putFile(n > 1 ? `${video}.part${i}` : video, b64, `Phone ${base}: video${n > 1 ? ` ${i + 1}/${n}` : ''}`);
+      fill.style.width = Math.round(((i + 1) / n) * 85) + '%';
+    }
+    const common = { from: 'phone', post_at: iso, prefix: a.prefix || '', token: a.token, account: a.name, title, notify: data.accounts.notify || '', made_at: new Date().toISOString() };
+    if (ig) await putFile(`jobs/${id}/job.json`, b64enc(JSON.stringify({ ...common, ig_id: a.ig_id, page_id: a.page_id, ig_username: a.ig_username || '', caption: capIg, first_comment: $('#nCom').value.trim(), cover_photo_id: '', collaborators: [], story: false, media: 'reel', photo_ids: [], siblings: fb ? [id + '-fb'] : [] }, null, 2)), `Phone ${id}: Instagram`);
+    if (fb) await putFile(`jobs/${id}-fb/job.json`, b64enc(JSON.stringify({ ...common, type: 'fbreel', page_id: a.page_id, description: capFb, video_file: video, siblings: ig ? [id] : [], cover: false }, null, 2)), `Phone ${id}: Facebook`);
+    fill.style.width = '95%';
+    const soon = at - Date.now() < 15 * 60000;
+    if (soon) { if (ig) await dispatch(id); if (fb) await dispatch(id + '-fb'); }
+    else await dispatch('phone-sync');
+    fill.style.width = '100%';
+    nMsg(soon ? `Posting now ✓ You'll get a phone alert when it's live (about 5–10 min).` : `Scheduled ✓ ${esc(when(iso))}. It posts by itself, laptop off is fine.`, true);
+    $('#nVid').value = ''; $('#nVidInfo').textContent = ''; $('#nCap').value = ''; $('#nCapIg').value = ''; $('#nCapFb').value = ''; $('#nCom').value = '';
+    load();
+  } catch (e) { nMsg(esc(e.message) + '<br>Nothing was posted. Try again.'); }
+  finally { btns.forEach((b) => (b.disabled = false)); setTimeout(() => bar.classList.add('hide'), 1500); }
+}
+$('#nGo').onclick = () => create(false);
+$('#nNow').onclick = async () => { if (await ask('Post this reel now?')) create(true); };
+
+// ---------- change time / cancel (phone-made posts) ----------
+$('#list').addEventListener('click', async (e) => {
+  const rt = e.target.closest('[data-retime]'), cn = e.target.closest('[data-cancel]');
+  const g = data.groups && data.groups[(rt || cn || {}).dataset?.retime || (rt || cn || {}).dataset?.cancel];
+  if (!g) return;
+  const btn = rt || cn; btn.disabled = true;
+  try {
+    if (rt) {
+      const d = $('#dTime'); setInputs($('#dDate'), $('#dTime2'), Date.parse(g.at)); d.showModal();
+      const ok = await new Promise((res) => { $('#dTimeNo').onclick = () => { d.close(); res(false); }; $('#dTimeForm').onsubmit = (ev) => { ev.preventDefault(); d.close(); res(true); }; });
+      if (!ok) return;
+      const ms = fromInputs($('#dDate').value, $('#dTime2').value);
+      if (isNaN(ms) || ms < Date.now() + 3 * 60000) { alertMsg('Pick a time at least 3 minutes from now.'); return; }
+      const iso = new Date(Math.floor(ms / 60000) * 60000).toISOString();
+      for (const jid of g.open_jobs || []) { const j = await getJson(`jobs/${jid}/job.json`); if (!j) continue; j.json.post_at = iso; await putFile(`jobs/${jid}/job.json`, b64enc(JSON.stringify(j.json, null, 2)), `Phone ${jid}: new time`); }
+      if (ms - Date.now() < 15 * 60000) { for (const jid of g.open_jobs || []) await dispatch(jid); } else await dispatch('phone-sync');
+      alertMsg('Time changed ✓ ' + when(iso), true);
+    } else {
+      if (!(await ask(`Cancel "${g.title}"? It will not be posted.`))) return;
+      for (const jid of g.open_jobs || []) await delFile(`jobs/${jid}/job.json`, `Phone ${jid}: cancelled`);
+      const v = `jobs/${g.id}/video.mp4`; await delFile(v, `Phone ${g.id}: cancelled`);
+      for (let i = 0; i < 6; i++) { if (!data.tree.includes(`${v}.part${i}`)) break; await delFile(`${v}.part${i}`, `Phone ${g.id}: cancelled`); }
+      await dispatch('phone-sync');
+      alertMsg('Cancelled ✓', true);
+    }
+    load();
+  } catch (err) { alertMsg(err.message); }
+  finally { btn.disabled = false; }
+});
+function alertMsg(t, good) { $('#banner').innerHTML = `<div class="msg ${good ? 'good' : ''}">${esc(t)}</div>`; window.scrollTo(0, 0); }
+
+if (KEY) { show('vList'); load(); } else show('vKey');
+document.addEventListener('visibilitychange', () => { if (!document.hidden && KEY && !$('#vList').classList.contains('hide')) load(); });
+}
+</script>
+</body>
+</html>
